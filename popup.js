@@ -37,9 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function sendToActiveTab(msg) {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs[0]?.id) {
-        chrome.tabs.sendMessage(tabs[0].id, msg).catch(() => {});
-      }
+      if (tabs[0]?.id) chrome.tabs.sendMessage(tabs[0].id, msg).catch(() => {});
     });
   }
 
