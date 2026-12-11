@@ -3,39 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    body { width: 300px; padding: 16px; font-family: 'Segoe UI', sans-serif;
-           background: #1a1a2e; color: #e8e8e8; margin: 0; }
+    body { width: 300px; padding: 16px; font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #e8e8e8; margin: 0; }
     h2 { color: #ff8c00; margin: 0 0 12px 0; font-size: 18px; }
     .row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; }
     label { font-size: 13px; }
     input[type="range"] { width: 100%; }
     .value { color: #ffcc00; font-weight: bold; }
-    .warning { font-size: 10px; color: #888; margin-top: 12px;
-               padding-top: 12px; border-top: 1px solid #333; }
-    #status { font-size: 12px; margin-top: 8px; padding: 6px;
-              border-radius: 4px; text-align: center; }
+    .danger { background: #3a1a1a; border: 1px solid #ff4466; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 11px; color: #ff8888; }
+    #status { font-size: 12px; margin-top: 8px; padding: 6px; border-radius: 4px; text-align: center; }
     .on { background: #00ff88; color: #003322; }
     .off { background: #333; color: #888; }
   </style>
 </head>
 <body>
   <h2>🦊 Foxraka Chess</h2>
-
   <div class="row">
     <label>Aktifkan</label>
     <input type="checkbox" id="toggle">
   </div>
-
+  <div class="row">
+    <label>Auto Play (mode Bot)</label>
+    <input type="checkbox" id="autoPlay">
+  </div>
   <div class="row">
     <label>Depth Engine</label>
     <span class="value" id="depthVal">12</span>
   </div>
   <input type="range" id="depth" min="5" max="18" value="12" step="1">
-
+  
   <div id="status" class="off">Nonaktif</div>
 
-  <div class="warning">
-    ⚠️ Hanya untuk analisis & latihan.
+  <div class="danger">
+    ⚠️ <strong>Auto Play hanya berfungsi di mode "Play Bots" Chess.com.</strong>
+    Menggunakan bantuan engine di game rated melanggar Fair Play.
   </div>
 
   <script src="popup.js"></script>
