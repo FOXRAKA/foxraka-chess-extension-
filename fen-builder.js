@@ -51,7 +51,6 @@ function detectTurn() {
   return flipped ? 'b' : 'w';
 }
 
-// cari elemen papan untuk overlay panah
 function getBoardElement() {
   return document.querySelector('chess-board') ||
          document.querySelector('.board') ||
@@ -59,12 +58,11 @@ function getBoardElement() {
          document.querySelector('wc-chess-board');
 }
 
-// konversi koordinat kotak ke posisi pixel di papan
 function squareToPixel(square, boardEl) {
   const rect = boardEl.getBoundingClientRect();
   const isFlipped = boardEl.classList.contains('flipped');
-  const file = square.charCodeAt(0) - 97; // a=0
-  const rank = parseInt(square[1]) - 1;   // 1=0
+  const file = square.charCodeAt(0) - 97;
+  const rank = parseInt(square[1]) - 1;
   const col = isFlipped ? 7 - file : file;
   const row = isFlipped ? rank : 7 - rank;
   const size = rect.width / 8;
@@ -73,21 +71,4 @@ function squareToPixel(square, boardEl) {
     y: rect.top + row * size + size / 2,
     size
   };
-}
-
-// ekstrak langkah terakhir dari highlight
-function getLastMove() {
-  const highlights = document.querySelectorAll('.highlight');
-  if (highlights.length < 2) return null;
-  const squares = [];
-  highlights.forEach(h => {
-    const m = h.className.match(SQUARE_CLASS_REGEX);
-    if (m) {
-      const file = String.fromCharCode(96 + parseInt(m[1]));
-      const rank = 9 - parseInt(m[2]);
-      squares.push(file + rank);
-    }
-  });
-  if (squares.length >= 2) return { from: squares[0], to: squares[1] };
-  return null;
 }
