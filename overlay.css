@@ -1,0 +1,43 @@
+#foxraka-arrow-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 999998;
+}
+
+.foxraka-arrow {
+  stroke: #ff8c00;
+  stroke-width: 6;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 4px rgba(255,140,0,0.8));
+  animation: foxraka-pulse 1.5s ease-in-out infinite;
+}
+
+.foxraka-arrow-head {
+  fill: #ff8c00;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px rgba(255,140,0,0.8));
+}
+
+@keyframes foxraka-pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.5; }
+}
+
+.foxraka-blunder {
+  position: absolute;
+  pointer-events: none;
+  z-index: 999997;
+  font-size: 20px;
+  animation: foxraka-float 2s ease-out forwards;
+}
+
+@keyframes foxraka-float {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-40px); }
+}
