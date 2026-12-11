@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Foxraka Chess Assistant",
+  "version": "1.0.0",
+  "description": "Baca papan Chess.com dan tampilkan langkah terbaik dari Stockfish. Untuk analisis & latihan saja.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://*.chess.com/*",
+    "https://stockfish.online/*",
+    "https://chess-api.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://*.chess.com/*"],
+      "js": ["fen-builder.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Foxraka Chess"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
