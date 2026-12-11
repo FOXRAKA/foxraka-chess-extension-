@@ -7,6 +7,18 @@ let analysisPanel = null;
 let lastBestMove = null;
 let isBotGame = false;
 
+// FUNGSI DETEKSI BOT (Dipindah ke sini biar tidak error)
+function isPlayingBot() {
+  const botIndicators = ['.bot-avatar', '[class*="bot-"]', '.game-review-bot', '.computer-opponent', '[data-cy="bot-opponent"]'];
+  for (const sel of botIndicators) {
+    if (document.querySelector(sel)) return true;
+  }
+  const opponentArea = document.querySelector('.player-component.opponent, .opponent-info');
+  if (opponentArea && /bot|komputer|computer/i.test(opponentArea.textContent)) return true;
+  if (window.location.href.includes('/play/computer') || window.location.href.includes('/play/bot')) return true;
+  return false;
+}
+
 chrome.storage.local.get(['enabled', 'depth', 'autoPlay'], (result) => {
   isEnabled = result.enabled || false;
   autoPlayEnabled = result.autoPlay || false;
@@ -21,9 +33,7 @@ chrome.runtime.onMessage.addListener((message) => {
     if (isEnabled) startPolling();
     else { stopPolling(); removePanel(); clearArrow(); }
   }
-  if (message.action === 'setDepth') {
-    currentDepth = message.depth;
-  }
+  if (message.action === 'setDepth') currentDepth = message.depth;
   if (message.action === 'setAutoPlay') {
     autoPlayEnabled = message.autoPlay;
     if (autoPlayEnabled && !isBotGame) {
@@ -64,17 +74,12 @@ async function analyzeCurrentPosition() {
       lastBestMove = data.move;
       const evalScore = data.eval?.value ?? null;
 
-      // Gambar panah dari kotak asal ke tujuan
       const from = data.move.slice(0, 2);
       const to = data.move.slice(2, 4);
       drawArrow(from, to);
 
-      // Analisis kualitas langkah
-      recordEval(fen, evalScore, detectTurn());
-
       showBestMove(data.move, data.eval, data.depth);
 
-      // Auto play hanya di mode Bot
       if (autoPlayEnabled && isBotGame) {
         executeMove(from, to);
       }
@@ -86,11 +91,9 @@ async function analyzeCurrentPosition() {
   }
 }
 
-// Auto play: simulasi klik pada bidak
 function executeMove(from, to) {
   const boardEl = getBoardElement();
   if (!boardEl) return;
-
   const fromPos = squareToPixel(from, boardEl);
   const toPos = squareToPixel(to, boardEl);
 
@@ -98,13 +101,10 @@ function executeMove(from, to) {
     const el = document.elementFromPoint(x, y);
     if (!el) return;
     ['mousedown', 'mouseup', 'click'].forEach(type => {
-      el.dispatchEvent(new MouseEvent(type, {
-        bubbles: true, cancelable: true, clientX: x, clientY: y
-      }));
+      el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y }));
     });
   }
 
-  console.log(`[Foxraka] Auto play: ${from} → ${to}`);
   setTimeout(() => simulateClick(fromPos.x, fromPos.y), 100);
   setTimeout(() => simulateClick(toPos.x, toPos.y), 300);
 }
@@ -126,8 +126,7 @@ function createPanel() {
 
 function showLoading() {
   const panel = createPanel();
-  panel.innerHTML = `<div style="color:#ff8c00;font-weight:bold;">🦊 Foxraka</div>
-                     <div style="color:#ffcc00;">⏳ Menganalisis...</div>`;
+  panel.innerHTML = `<div style="color:#ff8c00;font-weight:bold;">🦊 Foxraka</div><div style="color:#ffcc00;">⏳ Menganalisis...</div>`;
 }
 
 function showBestMove(move, evaluation, depth) {
@@ -137,23 +136,19 @@ function showBestMove(move, evaluation, depth) {
     if (evaluation.type === 'mate') evalText = `Mate dalam ${Math.abs(evaluation.value)}`;
     else evalText = `${evaluation.value > 0 ? '+' : ''}${(evaluation.value / 100).toFixed(2)}`;
   }
-  const botBadge = isBotGame
-    ? '<span style="color:#00ff88;">🤖 Mode Bot</span>'
-    : '<span style="color:#ff4466;">👤 Lawan Manusia — Auto Play OFF</span>';
+  const botBadge = isBotGame ? '<span style="color:#00ff88;">🤖 Mode Bot</span>' : '<span style="color:#ff4466;">👤 Lawan Manusia — Auto Play OFF</span>';
 
   panel.innerHTML = `
     <div style="color:#ff8c00;font-weight:bold;margin-bottom:6px;">🦊 Foxraka</div>
     <div style="font-size:24px;color:#00ff88;font-weight:bold;margin:6px 0;">${move}</div>
     <div style="color:#ffcc00;font-size:12px;">Eval: ${evalText} · Depth: ${depth || '-'}</div>
     <div style="font-size:11px;margin-top:6px;">${botBadge}</div>
-    <div style="color:#888;font-size:10px;margin-top:6px;">⚠️ Hanya untuk latihan</div>
   `;
 }
 
 function showError(msg) {
   const panel = createPanel();
-  panel.innerHTML = `<div style="color:#ff8c00;font-weight:bold;">🦊 Foxraka</div>
-                     <div style="color:#ff4466;font-size:12px;">${msg}</div>`;
+  panel.innerHTML = `<div style="color:#ff8c00;font-weight:bold;">🦊 Foxraka</div><div style="color:#ff4466;font-size:12px;">${msg}</div>`;
 }
 
 function removePanel() {
